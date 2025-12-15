@@ -1,0 +1,83 @@
+﻿@model List<YVideo.Models.ViewModels.TitleCardViewModel>
+
+@{
+    ViewData["Title"] = "YVideo - Catalog";
+}
+
+<h2>Catalog</h2>
+
+<form method="get">
+    <input type="text" name="search" value="@Context.Request.Query["search"]" placeholder="Search..." />
+    <button type="submit">Search</button>
+</form>
+
+<hr />
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        var t = item.Title;
+
+        <div class="col-md-3 mb-4">
+            <div class="card h-100">
+                @if (!string.IsNullOrEmpty(t.PosterUrl))
+                {
+                    <img src="@t.PosterUrl" class="card-img-top" />
+                }
+
+                <div class="card-body d-flex flex-column">
+                    <h5>@t.Name</h5>
+                    <p class="mb-1">@t.Genre?.Name</p>
+                    <p class="mb-2">@t.Price.ToString("0.00") lv</p>
+
+                    @* Малко описание (кратко) *@
+                    @if (!string.IsNullOrWhiteSpace(t.Description))
+                    {
+                        <p class="text-muted" style="font-size: 0.9rem;">
+                            @(t.Description.Length > 120 ? t.Description.Substring(0, 120) + "..." : t.Description)
+                        </p>
+                    }
+
+                    <div class="mt-auto">
+                        <a asp-action="Details" asp-route-id="@t.Id" class="btn btn-primary">
+                            Details
+                        </a>
+
+                        @* BADGES до Details *@
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            if (item.IsPurchasedByCurrentUser)
+                            {
+                                <span class="badge bg-primary ms-2">Purchased</span>
+                            }
+                            else if (item.IsReservedByCurrentUser)
+                            {
+                                <span class="badge bg-info text-dark ms-2">Reserved</span>
+                            }
+                            else if (item.IsFileAvailable)
+                            {
+                                <span class="badge bg-success ms-2">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark ms-2">Missing</span>
+                            }
+                        }
+                        else
+                        {
+                            @* За гост може да показваме само availability *@
+                            if (item.IsFileAvailable)
+                            {
+                                <span class="badge bg-success ms-2">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark ms-2">Missing</span>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

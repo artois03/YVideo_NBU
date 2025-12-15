@@ -1,0 +1,37 @@
+﻿@model IEnumerable<YVideo.Models.Genre>
+
+@{
+    ViewData["Title"] = "Admin - Genres";
+}
+
+<h2>Admin - Genres</h2>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Add Genre</a>
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th style="width:180px;"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.Name</td>
+                <td>
+                    <a class="btn btn-sm btn-secondary"
+                       asp-action="Edit"
+                       asp-route-id="@g.Id">Edit</a>
+
+                    <a class="btn btn-sm btn-danger"
+                       asp-action="Delete"
+                       asp-route-id="@g.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

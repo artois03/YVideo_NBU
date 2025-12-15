@@ -1,0 +1,12 @@
+﻿@model YVideo.Models.Title
+
+<h2>@Model.Name</h2>
+
+<p>Streaming is not available right now.</p>
+
+@if (ViewBag.HlsError != null)
+{
+    <pre style="white-space: pre-wrap;">@ViewBag.HlsError</pre>
+}
+
+<a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Back</a>

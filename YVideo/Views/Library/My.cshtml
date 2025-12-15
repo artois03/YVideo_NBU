@@ -1,0 +1,97 @@
+﻿@model IEnumerable<YVideo.Models.ViewModels.LibraryItemViewModel>
+@using YVideo.Models.ViewModels
+
+@{
+    ViewData["Title"] = "My Library";
+    var filter = (string)(ViewBag.Filter ?? "all");
+    var sort = (string)(ViewBag.Sort ?? "date_desc");
+}
+
+<h2>My Library</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <label class="form-label">Show</label>
+        <select class="form-select" name="filter">
+            <option value="all" selected="@(filter == "all")">All</option>
+            <option value="purchased" selected="@(filter == "purchased")">Purchased</option>
+            <option value="reserved" selected="@(filter == "reserved")">Reserved</option>
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <label class="form-label">Sort</label>
+        <select class="form-select" name="sort">
+            <option value="date_desc" selected="@(sort == "date_desc")">Date (new → old)</option>
+            <option value="date_asc" selected="@(sort == "date_asc")">Date (old → new)</option>
+            <option value="title_asc" selected="@(sort == "title_asc")">Title (A → Z)</option>
+            <option value="title_desc" selected="@(sort == "title_desc")">Title (Z → A)</option>
+        </select>
+    </div>
+
+    <div class="col-auto align-self-end">
+        <button class="btn btn-primary" type="submit">Apply</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p>No items found.</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Title</th>
+                <th>Genre</th>
+                <th>Price</th>
+                <th>Date</th>
+                <th>Availability</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var i in Model)
+            {
+                <tr>
+                    <td>
+                        @if (i.Type == LibraryItemType.Purchased)
+                        {
+                            <span class="badge bg-primary">Purchased</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-info text-dark">Reserved</span>
+                        }
+                    </td>
+
+                    <td>
+                        <a asp-controller="Titles" asp-action="Details" asp-route-id="@i.TitleId">
+                            @i.TitleName
+                        </a>
+                    </td>
+
+                    <td>@i.GenreName</td>
+
+                    <td>
+                        @(i.Price.HasValue? i.Price.Value.ToString("0.00") + " lv" : "-")
+                    </td>
+
+                    <td>@i.Date</td>
+
+                    <td>
+                        @if (i.IsAvailableNow)
+                        {
+                            <span class="badge bg-success">Available</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Missing</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

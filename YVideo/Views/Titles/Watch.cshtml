@@ -1,0 +1,26 @@
+﻿@model YVideo.Models.ViewModels.WatchViewModel
+
+@{
+    ViewData["Title"] = "Watch - " + Model.TitleName;
+}
+
+<h2>Watch: @Model.TitleName</h2>
+
+@if (Model.BrowserPlayable)
+{
+    <video controls style="width:100%; max-width: 900px;">
+        <source src="@Url.Action("Play", "Titles", new { id = Model.TitleId })" />
+        Your browser does not support this video format.
+    </video>
+}
+else
+{
+    <div class="mt-2">
+        <a class="btn btn-outline-primary"
+           asp-controller="Titles"
+           asp-action="Play"
+           asp-route-id="@Model.TitleId">
+            Download / Open in Player
+        </a>
+    </div>
+}

@@ -1,0 +1,105 @@
+﻿@model YVideo.Models.Title
+@{
+    ViewData["Title"] = Model.Name;
+    var hlsUrl = (string)ViewBag.HlsUrl;
+}
+
+<h2>@Model.Name</h2>
+
+<div class="mb-2" style="max-width: 420px;">
+    <label class="form-label">Audio track:</label>
+    <select id="audioSel" class="form-select" disabled>
+        <option>Loading tracks...</option>
+    </select>
+</div>
+
+<video id="video" controls style="max-width: 900px; width: 100%; background: #000;" playsinline></video>
+
+<div class="mt-3">
+    <a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.Id">Back</a>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script>
+        const video = document.getElementById("video");
+        const sel = document.getElementById("audioSel");
+        const src = "@hlsUrl";
+
+        function setNoAlt() {
+            sel.innerHTML = "";
+            const opt = document.createElement("option");
+            opt.textContent = "No alternate audio found";
+            opt.value = "0";
+            sel.appendChild(opt);
+            sel.disabled = true;
+        }
+
+        if (Hls.isSupported()) {
+            const hls = new Hls({
+                // по-стабилно при локално HLS
+                enableWorker: true,
+                lowLatencyMode: false
+            });
+
+            hls.loadSource(src);
+            hls.attachMedia(video);
+
+            // чакаме manifest-а да се парсне
+            hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                const tracks = hls.audioTracks || [];
+
+                sel.innerHTML = "";
+
+                if (tracks.length <= 1) {
+                    setNoAlt();
+                    return;
+                }
+
+                tracks.forEach((t, i) => {
+                    const opt = document.createElement("option");
+                    opt.value = i;
+                    opt.textContent = t.name || (`Track ${i + 1}`);
+                    sel.appendChild(opt);
+                });
+
+                sel.disabled = false;
+                sel.value = (hls.audioTrack ?? 0).toString();
+            });
+
+            // важно: някои билдове пълнят audioTracks след AUDIO_TRACKS_UPDATED
+            hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, function () {
+                const tracks = hls.audioTracks || [];
+                if (tracks.length <= 1) return;
+
+                // ако dropdown-а е празен (примерно MANIFEST_PARSED е било рано)
+                if (sel.options.length <= 1) {
+                    sel.innerHTML = "";
+                    tracks.forEach((t, i) => {
+                        const opt = document.createElement("option");
+                        opt.value = i;
+                        opt.textContent = t.name || (`Track ${i + 1}`);
+                        sel.appendChild(opt);
+                    });
+                    sel.disabled = false;
+                    sel.value = (hls.audioTrack ?? 0).toString();
+                }
+            });
+
+            sel.addEventListener("change", () => {
+                hls.audioTrack = parseInt(sel.value, 10);
+            });
+
+            hls.on(Hls.Events.ERROR, function (event, data) {
+                console.log("HLS error:", data);
+            });
+
+        } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            // Safari
+            video.src = src;
+            setNoAlt();
+        } else {
+            setNoAlt();
+        }
+    </script>
+}

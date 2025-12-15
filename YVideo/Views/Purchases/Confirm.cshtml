@@ -1,0 +1,23 @@
+﻿@model YVideo.Models.Title
+
+@{
+    ViewData["Title"] = "Confirm Purchase";
+}
+
+<h2>Confirm Purchase</h2>
+
+<p>Do you confirm the purchase of:</p>
+
+<div class="card p-3 mb-3">
+    <h4>@Model.Name</h4>
+    <p><strong>Genre:</strong> @Model.Genre?.Name</p>
+    <p><strong>Price:</strong> @Model.Price.ToString("0.00") lv</p>
+</div>
+
+<form asp-action="ConfirmPost" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="titleId" value="@Model.Id" />
+
+    <button class="btn btn-success">Yes, purchase</button>
+    <a class="btn btn-secondary" asp-controller="Titles" asp-action="Details" asp-route-id="@Model.Id">Cancel</a>
+</form>

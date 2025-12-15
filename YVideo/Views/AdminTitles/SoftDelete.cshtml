@@ -1,0 +1,21 @@
+﻿@model YVideo.Models.Title
+
+@{
+    ViewData["Title"] = "Hide Title";
+}
+
+<h2>Hide Title</h2>
+
+<p>Are you sure you want to hide this title (soft delete)?</p>
+
+<div class="mb-3">
+    <strong>@Model.Name</strong>
+</div>
+
+<form asp-action="SoftDelete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <button class="btn btn-danger">Hide</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
